@@ -1,4 +1,5 @@
-import { ArrowRight, MessagesSquare } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BRAND } from '@/core/brand';
@@ -7,6 +8,7 @@ import { Nav } from '../components/nav';
 import { ScanButton } from '../components/scan-button';
 import { ThemeToggle } from '../components/theme-toggle';
 import { Badge, Kbd } from '../components/ui/display';
+import octopusIcon from '../icon.png';
 import { loadShell, type ShellData } from '../lib/data/shell';
 import { formatAgo } from '../lib/format';
 
@@ -47,9 +49,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <aside className="flex shrink-0 flex-col gap-5 border-b border-border px-3 py-3 md:sticky md:top-0 md:h-dvh md:w-60 md:border-r md:border-b-0 md:px-4 md:py-5">
         <div className="flex items-center justify-between gap-2 px-1">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <MessagesSquare className="size-4" aria-hidden />
-            </span>
+            <Image src={octopusIcon} alt="" className="size-7 rounded-lg" />
             <span className="text-[15px] font-semibold tracking-tight">{BRAND.name}</span>
           </Link>
           <div className="flex items-center gap-1">
