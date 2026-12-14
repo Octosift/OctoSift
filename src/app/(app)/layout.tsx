@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BRAND } from '@/core/brand';
+import { AutopilotCard } from '../components/autopilot-card';
 import { HealthBanners } from '../components/health-banners';
 import { Nav } from '../components/nav';
 import { ScanButton } from '../components/scan-button';
@@ -61,7 +62,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </div>
         <Nav toDo={shell.toDo} />
         <div className="mt-auto hidden flex-col gap-3 md:flex">
-          {shell.setup ? <SetupProgress setup={shell.setup} /> : null}
+          {/* After setup only, and not on short screens, where it would crowd the scan button. */}
+          {shell.setup ? (
+            <SetupProgress setup={shell.setup} />
+          ) : (
+            <AutopilotCard className="[@media(max-height:779px)]:hidden" />
+          )}
           <ScanButton state={shell.scan} />
           <p className="px-1 text-xs text-muted-foreground">
             {shell.lastRun ? (

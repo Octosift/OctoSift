@@ -57,6 +57,9 @@ anything shaped like a key.
   with the app's name and version as its User-Agent. Nothing about you, your products or your
   leads is sent, and the project has no server that could see who checked. Turn it off in
   Settings → Data & updates or with `UPDATE_CHECK=0`; demo mode never checks.
+- **octosift.com**, only if you click the Autopilot card in the sidebar: the link opens the
+  pricing page of the hosted version, tagged as coming from that card, and without the address
+  of your dashboard. The card itself loads nothing from the internet.
 
 There is no telemetry and no analytics. The npm scripts and the Docker image turn off Next.js
 telemetry.

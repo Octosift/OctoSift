@@ -189,3 +189,18 @@ test('a saved API key is only ever shown as a mask', async () => {
   const exported = await page.request.get('/api/export');
   expect(await exported.text()).not.toContain(key);
 });
+
+test('the Autopilot card links to the hosted plan', async () => {
+  // Short screens leave no room for the card, so give the sidebar a common laptop height.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  const card = page.getByRole('region', { name: 'Want this on autopilot?' });
+  await expect(card).toBeVisible();
+  const link = card.getByRole('link', { name: /Try Autopilot free/ });
+  await expect(link).toHaveAttribute(
+    'href',
+    /^https:\/\/www\.octosift\.com\/pricing\?utm_source=github&/,
+  );
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', /noreferrer/);
+});
