@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src/app/icon.svg" width="84" height="84" alt="Octosift logo" />
+<img src="src/app/icon.png" width="96" height="96" alt="Octosift logo" />
 
 # Octosift
 
