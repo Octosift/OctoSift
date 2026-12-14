@@ -30,6 +30,12 @@ honest, reviewed replies in your voice, ready to post.
 </p>
 
 <p>
+  <b>Want it on autopilot?</b>
+  <a href="https://www.octosift.com/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=autopilot">Octosift Autopilot</a>
+  finds the leads and posts the replies for you, from your own Reddit accounts.
+</p>
+
+<p>
   <a href="https://t.me/+EoZ4XW1xmy05MTQx"><img src="https://img.shields.io/badge/Join%20the%20community%20on%20Telegram-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Join the Octosift community on Telegram" /></a>
 </p>
 
