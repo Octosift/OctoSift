@@ -138,7 +138,11 @@ export function LeadPanel({
   const [firstWarning, ...otherWarnings] = pacing?.warnings ?? [];
 
   return (
-    <article aria-labelledby="lead-title" className="flex min-h-0 flex-1 flex-col">
+    <article
+      aria-labelledby="lead-title"
+      data-lead-id={lead.id}
+      className="flex min-h-0 flex-1 flex-col"
+    >
       <header className="flex shrink-0 flex-col gap-2.5 border-b border-border px-6 py-4">
         <Link
           href={backHref}

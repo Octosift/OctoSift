@@ -19,6 +19,18 @@ test.afterAll(async () => {
   await page.context().close();
 });
 
+/**
+ * Clicks a lead in the list and waits for its panel. Until then the previous lead's panel is
+ * still on screen, and on a slow machine a click meant for the new lead lands on the old one.
+ */
+async function openLead(target: Page, filter: { hasText: string } | { hasNotText: string }) {
+  const row = target.getByRole('list', { name: 'Leads' }).getByRole('link').filter(filter).first();
+  const leadId = (await row.getAttribute('data-lead-id')) ?? '';
+  await row.click();
+  await expect(target.locator(`article[data-lead-id="${leadId}"]`)).toBeVisible();
+  return leadId;
+}
+
 /** Opens the inbox and waits until its keyboard shortcuts are attached. */
 async function openInbox() {
   await page.goto('/inbox');
@@ -116,12 +128,7 @@ test('a lead without a draft can still be marked replied', async () => {
   await page.goto('/inbox');
   const todo = page.getByRole('link', { name: /^To do/ }).locator('span');
   const todoBefore = Number(await todo.innerText());
-  await page
-    .getByRole('list', { name: 'Leads' })
-    .getByRole('link')
-    .filter({ hasNotText: 'Draft ready' })
-    .first()
-    .click();
+  const leadId = await openLead(page, { hasNotText: 'Draft ready' });
   await page
     .locator('footer')
     .getByRole('button', { name: /Mark as replied/ })
@@ -132,6 +139,10 @@ test('a lead without a draft can still be marked replied', async () => {
   await dialog.getByRole('button', { name: 'Mark as replied' }).click();
   await expect(dialog).toBeHidden();
   await expect(todo).toHaveText(String(todoBefore - 1));
+  await page.goto('/inbox?tab=replied');
+  await expect(
+    page.getByRole('list', { name: 'Leads' }).locator(`[data-lead-id="${leadId}"]`),
+  ).toBeVisible();
 });
 
 test('copy and open works where the browser offers no clipboard access', async () => {
@@ -144,12 +155,7 @@ test('copy and open works where the browser offers no clipboard access', async (
     });
   });
   await insecure.goto('/inbox');
-  await insecure
-    .getByRole('list', { name: 'Leads' })
-    .getByRole('link')
-    .filter({ hasText: 'Draft ready' })
-    .first()
-    .click();
+  await openLead(insecure, { hasText: 'Draft ready' });
   const draft = await insecure.getByRole('textbox', { name: 'Reply draft' }).inputValue();
   expect(draft.length).toBeGreaterThan(50);
 
