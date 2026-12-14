@@ -5,8 +5,20 @@ import { Button } from '../../components/ui/button';
 import { Dialog } from '../../components/ui/dialog';
 import { Checkbox, Field, Input } from '../../components/ui/fields';
 
+/** How the reply dialog was reached, which decides what it can say about the clipboard. */
+export type ReplyConfirmFrom = 'copy' | 'copy-failed' | 'open' | 'manual';
+
+const REPLY_CONFIRM_TEXT: Record<ReplyConfirmFrom, string> = {
+  copy: 'The draft is on your clipboard and the thread is open in a new tab.',
+  'copy-failed':
+    'The thread is open in a new tab, but the draft could not be copied. Choose Not yet and copy it from the editor yourself.',
+  open: 'The thread is open in a new tab.',
+  manual: 'Mark the lead as replied once your reply is on Reddit.',
+};
+
 export function ReplyConfirmDialog({
   open,
+  from,
   onOpenChange,
   mentionsProduct,
   productName,
@@ -14,6 +26,7 @@ export function ReplyConfirmDialog({
   pending,
 }: {
   open: boolean;
+  from: ReplyConfirmFrom;
   onOpenChange: (open: boolean) => void;
   mentionsProduct: boolean;
   productName: string;
@@ -27,7 +40,7 @@ export function ReplyConfirmDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Did you post your reply?"
-      description="The draft is on your clipboard and the thread is open in a new tab."
+      description={REPLY_CONFIRM_TEXT[from]}
     >
       <form
         className="flex flex-col gap-3"

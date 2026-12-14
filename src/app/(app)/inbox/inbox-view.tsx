@@ -41,6 +41,7 @@ const SHORTCUTS: [string, string][] = [
   ['j', 'Next lead'],
   ['k', 'Previous lead'],
   ['c', 'Copy the draft and open the thread'],
+  ['m', 'Mark as replied'],
   ['e', 'Edit the draft'],
   ['r', 'Regenerate the draft'],
   ['s', 'Snooze'],
@@ -93,6 +94,7 @@ export function InboxView({ data }: { data: InboxData }) {
           select(-1);
         },
         c: () => handlers.current?.copyAndOpen(),
+        m: () => handlers.current?.markReplied(),
         e: () => handlers.current?.editDraft(),
         r: () => handlers.current?.regenerate(),
         s: () => handlers.current?.snooze(),

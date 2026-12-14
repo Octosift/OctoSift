@@ -112,6 +112,57 @@ test('copy and open stays disabled until a lead has a draft', async () => {
   await expect(page.getByText('Write a draft first.')).toBeVisible();
 });
 
+test('a lead without a draft can still be marked replied', async () => {
+  await page.goto('/inbox');
+  const todo = page.getByRole('link', { name: /^To do/ }).locator('span');
+  const todoBefore = Number(await todo.innerText());
+  await page
+    .getByRole('list', { name: 'Leads' })
+    .getByRole('link')
+    .filter({ hasNotText: 'Draft ready' })
+    .first()
+    .click();
+  await page
+    .locator('footer')
+    .getByRole('button', { name: /Mark as replied/ })
+    .click();
+
+  const dialog = page.getByRole('dialog', { name: 'Did you post your reply?' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Mark as replied' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(todo).toHaveText(String(todoBefore - 1));
+});
+
+test('copy and open works where the browser offers no clipboard access', async () => {
+  // Over plain http on an address other than localhost, browsers hide navigator.clipboard.
+  const insecure = await page.context().newPage();
+  await insecure.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'clipboard', {
+      configurable: true,
+      get: () => undefined,
+    });
+  });
+  await insecure.goto('/inbox');
+  await insecure
+    .getByRole('list', { name: 'Leads' })
+    .getByRole('link')
+    .filter({ hasText: 'Draft ready' })
+    .first()
+    .click();
+  const draft = await insecure.getByRole('textbox', { name: 'Reply draft' }).inputValue();
+  expect(draft.length).toBeGreaterThan(50);
+
+  const popup = insecure.context().waitForEvent('page');
+  await insecure.getByRole('button', { name: /Copy and open thread/ }).click();
+  const thread = await popup;
+  await expect(thread).toHaveURL(/reddit\.com\/r\/.+\/comments\//);
+  await thread.close();
+  await expect(insecure.getByRole('dialog', { name: 'Did you post your reply?' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(draft);
+  await insecure.close();
+});
+
 test('the evergreen tab checks the buyer phrases and shows the cost', async () => {
   await page.goto('/inbox?tab=evergreen');
   await expect(page.getByRole('heading', { name: 'Threads that rank on Google' })).toBeVisible();

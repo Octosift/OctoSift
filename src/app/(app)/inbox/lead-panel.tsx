@@ -18,19 +18,22 @@ import {
   snoozeLead,
   type ActionResult,
 } from '../../lib/actions/leads';
+import { copyText } from '../../lib/clipboard';
 import { formatAgo, formatClock, plural } from '../../lib/format';
 import { intentLabel, RISK_LABELS } from '../../lib/text';
 import { DraftEditor, type DraftEditorHandle } from './draft-editor';
 import { DraftSteps } from './draft-steps';
-import { DismissDialog, ReplyConfirmDialog } from './lead-dialogs';
+import { DismissDialog, ReplyConfirmDialog, type ReplyConfirmFrom } from './lead-dialogs';
 import { LeadFeedback } from './lead-feedback';
 import { PostCard, StatusNote } from './lead-parts';
 import { ScoreBadge } from './lead-list';
 
 const NO_DRAFT_HINT = 'Write a draft first.';
+const COPY_FAILED = 'Could not copy automatically. Select the draft and copy it.';
 
 export interface PanelHandlers {
   copyAndOpen: () => void;
+  markReplied: () => void;
   editDraft: () => void;
   regenerate: () => void;
   snooze: () => void;
@@ -59,7 +62,7 @@ export function LeadPanel({
   const { lead, post, productName } = detail;
   const [text, setText] = useState(detail.reply?.text ?? '');
   const [message, setMessage] = useState<Message>(null);
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmFrom, setConfirmFrom] = useState<ReplyConfirmFrom | null>(null);
   const [dismissOpen, setDismissOpen] = useState(false);
   const [snoozeDays, setSnoozeDays] = useState('1');
   const [pending, startTransition] = useTransition();
@@ -89,17 +92,17 @@ export function LeadPanel({
       setMessage({ tone: 'info', text: NO_DRAFT_HINT });
       return;
     }
-    // Both start inside the click, so the browser treats them as user actions.
+    // Both start inside the click, so the browser treats them as user actions. The copy
+    // goes first: the new tab takes the focus a fallback copy needs.
     if (!isBrand) {
-      void navigator.clipboard.writeText(text).catch(() => {
-        setMessage({
-          tone: 'danger',
-          text: 'Could not copy automatically. Select the draft and copy it.',
-        });
+      void copyText(text).then((copied) => {
+        if (copied) return;
+        setMessage({ tone: 'danger', text: COPY_FAILED });
+        setConfirmFrom((current) => (current === 'copy' ? 'copy-failed' : current));
       });
     }
     window.open(post.url, '_blank', 'noopener,noreferrer');
-    if (open) setConfirmOpen(true);
+    if (open) setConfirmFrom(isBrand ? 'open' : 'copy');
   }
 
   function writeDm() {
@@ -117,8 +120,13 @@ export function LeadPanel({
     run(() => snoozeLead({ leadId: lead.id, days: Number(snoozeDays) }), onMoved);
   }
 
+  function markRepliedByHand() {
+    if (open) setConfirmFrom('manual');
+  }
+
   useImperativeHandle(register, () => ({
     copyAndOpen,
+    markReplied: markRepliedByHand,
     editDraft: () => editorRef.current?.focus(),
     regenerate: () => editorHandle.current?.regenerate(),
     snooze,
@@ -271,8 +279,12 @@ export function LeadPanel({
                 <Button
                   size="sm"
                   onClick={() => {
-                    void navigator.clipboard.writeText(detail.dm?.text ?? '').then(() => {
-                      setMessage({ tone: 'info', text: 'Private message copied.' });
+                    void copyText(detail.dm?.text ?? '').then((copied) => {
+                      setMessage(
+                        copied
+                          ? { tone: 'info', text: 'Private message copied.' }
+                          : { tone: 'danger', text: 'Could not copy automatically.' },
+                      );
                     });
                   }}
                 >
@@ -332,6 +344,9 @@ export function LeadPanel({
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {open ? (
               <>
+                <Button onClick={markRepliedByHand} disabled={pending}>
+                  Mark as replied <Kbd className="hidden @2xl:inline-flex">m</Kbd>
+                </Button>
                 <Select
                   aria-label="Snooze for"
                   className="h-9 w-auto"
@@ -372,15 +387,18 @@ export function LeadPanel({
       </footer>
 
       <ReplyConfirmDialog
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
+        open={confirmFrom !== null}
+        from={confirmFrom ?? 'manual'}
+        onOpenChange={(next) => {
+          if (!next) setConfirmFrom(null);
+        }}
         mentionsProduct={detail.reply?.mentionsProduct ?? false}
         productName={productName}
         onConfirm={(commentUrl, mentioned) => {
           run(
             () => markReplied({ leadId: lead.id, commentUrl, mentioned }),
             () => {
-              setConfirmOpen(false);
+              setConfirmFrom(null);
               onMoved();
             },
           );

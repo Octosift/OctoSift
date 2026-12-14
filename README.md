@@ -139,7 +139,7 @@ Then you decide what to post.
   </tr>
 </table>
 
-**Also included:** keyboard shortcuts for the whole inbox (`j` `k` `c` `s` `x` `?`), a webhook
+**Also included:** keyboard shortcuts for the whole inbox (`j` `k` `c` `m` `s` `x` `?`), a webhook
 for Slack or Discord, a mentions tab for posts that name your product, an optional Evergreen tab
 for threads that rank on Google, a command line, Docker and a dark mode.
 
